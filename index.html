@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241307">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex, nofollow">
+<title>The Rack — AI Listing Studio</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%232C1A0E"/><path d="M32 12v6M20 46h24M22 46c0-10 4-14 10-18 6 4 10 8 10 18" stroke="%23C4855A" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="12" r="4" fill="none" stroke="%23FBF7F2" stroke-width="3"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340..700;1,9..144,340..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#2C1A0E; --espresso-deep:#1E1006; --cream:#FBF7F2; --cream-2:#F2E9DC;
+    --card:#FFFDFA; --line:#EADFD2; --line-2:#E8DDD4; --field:#FDFAF7;
+    --taupe:#9A7B6A; --taupe-lt:#B0917E; --copper:#C4855A; --flame:#C4622D; --flame-deep:#8B3E18;
+    --butter:#F5E7C8; --sage:#2E7D32; --sage-bg:#E6F4EA;
+    --disp:'Fraunces',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+    --shadow:0 2px 14px rgba(44,26,14,.07); --shadow-lift:0 10px 30px rgba(44,26,14,.13);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0; color:var(--espresso); font-family:var(--sans); font-size:15px; line-height:1.55;
+    background:linear-gradient(150deg,#FBF7F2 0%,#F2E9DC 78%,#EEE1CE 100%) fixed}
+  button{font-family:var(--sans)}
+  input,select,textarea{font-family:var(--sans); font-size:15px; color:var(--espresso); background:var(--field);
+    border:1.5px solid var(--line-2); border-radius:11px; padding:11px 13px; width:100%; outline:none;
+    transition:border .18s, box-shadow .18s}
+  input:focus,select:focus,textarea:focus{border-color:var(--copper); box-shadow:0 0 0 3px rgba(196,133,90,.16)}
+  textarea{resize:vertical}
+  ::placeholder{color:#C3AC9B}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ── header ── */
+  .hd{position:sticky; top:0; z-index:40; background:linear-gradient(180deg,#241307 0%,#2C1A0E 100%);
+    box-shadow:0 2px 20px rgba(30,16,6,.35)}
+  .hd-in{max-width:560px; margin:0 auto; padding:16px 18px 12px; text-align:center}
+  .eyebrow{font-size:9px; letter-spacing:.42em; text-transform:uppercase; color:var(--copper); margin-bottom:3px}
+  .brand{margin:0; font-family:var(--disp); font-weight:520; font-size:30px; line-height:1.1; color:var(--cream);
+    letter-spacing:.02em; font-variation-settings:'opsz' 100}
+  .hd-sub{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7C6354; margin-top:5px}
+  .marquee{overflow:hidden; background:var(--espresso-deep); color:#8A6A50; font-size:9.5px; letter-spacing:.3em;
+    text-transform:uppercase; padding:6px 0; white-space:nowrap; border-top:1px solid #3A2412}
+  .marquee span{display:inline-block; padding-left:100%; animation:mq 30s linear infinite}
+  @keyframes mq{to{transform:translateX(-100%)}}
+  .marquee b{color:var(--copper); font-weight:400}
+
+  .wrap{max-width:560px; margin:0 auto; padding:20px 16px 120px}
+
+  /* ── nav pills ── */
+  .nav{display:flex; gap:8px; margin-bottom:20px}
+  .nav button{flex:1; padding:11px 4px; border-radius:999px; border:1.5px solid var(--line-2); background:rgba(255,253,250,.6);
+    color:var(--taupe); font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
+    transition:all .22s cubic-bezier(.2,.7,.3,1)}
+  .nav button:hover{border-color:var(--copper); color:var(--flame)}
+  .nav button.on{background:var(--espresso); border-color:var(--espresso); color:var(--cream);
+    box-shadow:0 8px 22px rgba(44,26,14,.32)}
+
+  /* ── cards ── */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:17px; margin-bottom:14px;
+    box-shadow:var(--shadow); animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+  .card.flat{box-shadow:none}
+  .sec{font-size:10px; letter-spacing:.26em; text-transform:uppercase; color:var(--copper); margin:20px 3px 8px; font-weight:700}
+  .lbl{display:block; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--taupe); margin-bottom:5px}
+  .row{margin-bottom:13px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .hint{font-size:11.5px; color:var(--taupe); line-height:1.55}
+
+  /* ── buttons ── */
+  .btn{display:block; width:100%; padding:16px; border-radius:15px; border:none; cursor:pointer;
+    font-size:15px; font-weight:700; letter-spacing:.04em; transition:all .22s cubic-bezier(.2,.7,.3,1)}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,#C4622D 0%,#8B3E18 100%); color:#fff;
+    box-shadow:0 6px 24px rgba(196,98,45,.38)}
+  .btn.primary:hover{filter:brightness(1.07); transform:translateY(-1px); box-shadow:0 12px 30px rgba(196,98,45,.45)}
+  .btn.primary:disabled{background:#B99680; box-shadow:none; cursor:default; filter:none; transform:none}
+  .btn.ghost{background:transparent; color:var(--taupe); border:1.5px solid var(--line-2)}
+  .btn.ghost:hover{border-color:var(--copper); color:var(--flame)}
+  .btn.dark{background:var(--espresso); color:var(--cream); box-shadow:0 5px 18px rgba(44,26,14,.28)}
+  .btn.dark:hover{transform:translateY(-1px); box-shadow:0 10px 26px rgba(44,26,14,.36)}
+  .btn.sm{width:auto; display:inline-block; padding:9px 20px; font-size:12px; border-radius:999px}
+  .copybtn{padding:7px 17px; border-radius:999px; border:1.5px solid var(--flame); background:transparent; color:var(--flame);
+    font-size:11px; font-weight:700; letter-spacing:.06em; cursor:pointer; white-space:nowrap; transition:all .18s}
+  .copybtn:hover{background:rgba(196,98,45,.08)}
+  .copybtn.ok{background:var(--flame); color:#fff}
+
+  /* ── chips & tags ── */
+  .chip{display:inline-flex; align-items:center; gap:5px; padding:5px 14px; border-radius:999px; font-size:11px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; border:1.5px solid transparent; transition:all .18s}
+  .chip.draft{background:transparent; color:var(--taupe); border-color:var(--line-2)}
+  .chip.ready{background:var(--butter); color:#6B4A1E; border-color:#EBD9B4}
+  .chip.listed{background:var(--flame); color:#fff}
+  .chip.sold{background:var(--sage); color:#fff}
+  .tag{background:#F5EDE0; border:1px solid #EADFC9; color:var(--flame); padding:6px 14px; border-radius:999px;
+    font-size:13px; cursor:pointer; display:inline-block; transition:all .15s}
+  .tag:hover{background:var(--flame); color:#fff}
+  .kw{background:var(--butter); border:1px solid #EBD9B4; color:#5A3E2A; padding:4px 12px; border-radius:999px; font-size:12px; display:inline-block}
+
+  /* ── tab bar (results) ── */
+  .tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto; padding:9px 16px; border-radius:999px; border:1.5px solid var(--line-2); background:rgba(255,253,250,.7);
+    color:var(--taupe); font-size:12px; font-weight:700; letter-spacing:.03em; cursor:pointer; white-space:nowrap; transition:all .2s}
+  .tabs button.on{background:var(--espresso); border-color:var(--espresso); color:var(--cream); box-shadow:0 5px 16px rgba(44,26,14,.26)}
+
+  /* ── rack list ── */
+  .item{display:flex; gap:13px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:17px;
+    padding:12px; margin-bottom:11px; cursor:pointer; box-shadow:var(--shadow); transition:all .22s cubic-bezier(.2,.7,.3,1);
+    animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+  .item:hover{transform:translateY(-2px); box-shadow:var(--shadow-lift)}
+  .item:active{transform:scale(.985)}
+  .thumb{width:62px; height:62px; border-radius:12px; object-fit:cover; background:var(--cream-2); border:1px solid var(--line); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:24px}
+  .item-t{font-weight:600; font-size:14.5px; line-height:1.3}
+  .item-s{font-size:12px; color:var(--taupe); margin-top:2px}
+  .stats{display:flex; gap:8px; margin-bottom:16px}
+  .stat{flex:1; background:var(--card); border:1px solid var(--line); border-radius:15px; padding:11px 6px; text-align:center;
+    box-shadow:var(--shadow); animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+  .stat b{display:block; font-family:var(--disp); font-weight:500; font-size:25px; line-height:1.15}
+  .stat.hi b{color:var(--flame)}
+  .stat span{font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--taupe)}
+
+  /* ── results ── */
+  .res-lbl{display:flex; justify-content:space-between; align-items:center; margin-bottom:9px}
+  .res-txt{font-size:14px; line-height:1.68; white-space:pre-wrap; word-wrap:break-word}
+  .title-txt{font-size:15.5px; font-weight:600; line-height:1.45}
+  .count{font-size:11px; color:var(--taupe); margin-top:6px}
+  .count.over{color:var(--flame); font-weight:700}
+  .dark-card{background:linear-gradient(160deg,#2C1A0E 0%,#221206 100%); color:var(--cream); border-radius:18px; padding:18px;
+    margin-bottom:14px; box-shadow:0 8px 26px rgba(30,16,6,.3); animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+  .dark-card .dl{font-size:9px; letter-spacing:.32em; text-transform:uppercase; color:var(--copper); margin-bottom:8px}
+  .dark-card p{margin:0; font-size:13.5px; line-height:1.7}
+  .price-row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #F5EDE0}
+  .price-row:last-child{border-bottom:none}
+  .price-row .pl{font-size:13px; color:var(--taupe)}
+  .price-row .pv{font-family:var(--disp); font-weight:500; font-size:21px}
+  .price-row.hi .pv{color:var(--flame)}
+  .spec{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13.5px}
+  .spec:last-child{border-bottom:none}
+  .spec b{color:var(--taupe); font-weight:500; flex:0 0 auto}
+  .spec span{text-align:right}
+
+  /* ── misc ── */
+  .err{background:#FFF2EE; border:1.5px solid #F4A88A; border-radius:13px; padding:12px 15px; color:var(--flame); font-size:13px; margin-bottom:14px}
+  .note{background:#F8EEDC; border:1px solid #EADFC9; border-radius:13px; padding:12px 15px; font-size:12.5px; margin-bottom:14px; line-height:1.55; color:#5A3E2A}
+  .busy{text-align:center; margin-top:14px; font-size:12.5px; color:var(--taupe); line-height:1.9}
+  .busy .b1{color:var(--copper)}
+  .upload{width:100%; padding:32px 16px; border-radius:14px; border:2px dashed var(--line-2); background:var(--field); cursor:pointer;
+    text-align:center; color:var(--espresso); transition:all .2s}
+  .upload:hover{border-color:var(--copper)}
+  .upload .big{font-size:30px; margin-bottom:6px}
+  .photo-prev{width:100%; border-radius:13px; max-height:320px; object-fit:contain; background:var(--cream-2); border:1px solid var(--line)}
+  .ratio-tog{display:flex; gap:8px; margin-bottom:12px}
+  .ratio-tog button{flex:1; padding:10px; border-radius:12px; border:1.5px solid var(--line-2); background:rgba(255,253,250,.7);
+    color:var(--taupe); font-size:12px; font-weight:700; cursor:pointer; transition:all .18s}
+  .ratio-tog button.on{background:var(--butter); border-color:#E2CFA2; color:#6B4A1E}
+  .foot{text-align:center; padding:32px 0 10px; font-size:9.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--copper)}
+  .foot i{font-family:var(--disp); font-size:13px; letter-spacing:.03em; text-transform:none; color:var(--taupe)}
+  .backlink{display:inline-block; margin-bottom:14px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--flame); cursor:pointer; border:none; background:none; padding:0}
+  .shoot-pick{display:flex; gap:8px; margin-bottom:12px}
+  .shoot-pick button{flex:1; padding:10px 6px; border-radius:12px; border:1.5px solid var(--line-2); background:var(--card); color:var(--taupe);
+    font-size:11.5px; font-weight:700; cursor:pointer; line-height:1.3; transition:all .18s}
+  .shoot-pick button.on{background:linear-gradient(135deg,#C4622D,#8B3E18); border-color:transparent; color:#fff; box-shadow:0 5px 16px rgba(196,98,45,.35)}
+  @media(min-width:600px){ .wrap{padding-top:28px} }
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-in">
+    <div class="eyebrow">✦ AI Listing Studio</div>
+    <h1 class="brand">The Rack</h1>
+    <div class="hd-sub">Live Sold-Price Research · AU · UK · US</div>
+  </div>
+  <div class="marquee"><span>DEPOP <b>✦</b> EBAY <b>✦</b> VINTED <b>✦</b> POSHMARK <b>✦</b> FACEBOOK <b>✦</b> ETSY VINTAGE <b>✦</b> LIVE SOLD-PRICE RESEARCH <b>✦</b> DEPOP <b>✦</b> EBAY <b>✦</b> VINTED <b>✦</b> POSHMARK <b>✦</b> FACEBOOK <b>✦</b> ETSY VINTAGE <b>✦</b> LIVE SOLD-PRICE RESEARCH <b>✦</b>&nbsp;</span></div>
+</div>
+
+<div class="wrap">
+  <div class="nav" id="nav">
+    <button data-v="rack">The Rack</button>
+    <button data-v="item">Listing</button>
+    <button data-v="settings">Settings</button>
+  </div>
+  <div id="app"></div>
+  <div class="foot">The Rack — AI Listing Studio<br><i>first hung for Kathleen ✦</i></div>
+</div>
+
+<script>
+"use strict";
+
+/* ═══════════════ MARKETS ═══════════════ */
+
+const MARKETS = {
+  AU: { label:"Australia", cur:"AUD", sym:"$", ebay:"eBay Australia (ebay.com.au)", depop:"Depop Australia",
+        lang:"Australian/British English (colour, jumper); use 'postage'", sizes:"AU sizing (AU 8/10/12); add international conversions where helpful", extra:null },
+  UK: { label:"United Kingdom", cur:"GBP", sym:"£", ebay:"eBay UK (ebay.co.uk)", depop:"Depop UK",
+        lang:"British English (colour, jumper); use 'postage'", sizes:"UK sizing (UK 8/10/12); add EU conversions where helpful", extra:"vinted" },
+  US: { label:"United States", cur:"USD", sym:"$", ebay:"eBay US (ebay.com)", depop:"Depop US",
+        lang:"American English (color, sweater); use 'shipping'", sizes:"US sizing (US 4/6/8, S/M/L); add measurements-first guidance", extra:"poshmark" }
+};
+function market(){ return MARKETS[S.settings.market] || MARKETS.AU; }
+
+/* ═══════════════ CATALOGUE ═══════════════ */
+
+const CATEGORY_GROUPS = {
+  "Womenswear": ["Dress","Skirt","Top / Blouse","Knitwear / Jumper","Jacket / Coat","Pants / Jeans","Shorts","Jumpsuit / Playsuit","Activewear","Swimwear","Sleepwear / Lounge"],
+  "Menswear": ["Shirt","T-Shirt / Tee","Knitwear / Jumper","Jacket / Coat","Pants / Jeans","Shorts","Suit / Blazer","Activewear"],
+  "Kids & Baby": ["Kids Clothing","Kids Shoes","Baby Clothing","Kids Accessories"],
+  "Shoes": ["Sneakers","Boots","Heels","Flats","Sandals","Loafers","Other Shoes"],
+  "Bags": ["Handbag","Tote","Crossbody","Shoulder Bag","Backpack","Clutch","Travel / Luggage"],
+  "Accessories": ["Hat / Cap","Belt","Scarf / Wrap","Sunglasses","Wallet / Purse","Watch","Hair Accessory","Other Accessory"],
+  "Jewellery": ["Necklace","Earrings","Ring","Bracelet / Bangle","Brooch","Jewellery Set"],
+  "Homewares": ["Ceramics / Pottery","Glassware","Kitchenware","Linen / Textiles","Decor / Ornament","Wall Art / Print","Lighting","Vase / Planter","Basket / Storage"],
+  "Books & Media": ["Book","Vinyl / CD","Game / Puzzle"],
+  "Other": ["Other"]
+};
+
+const CONDITIONS = ["New with tags","Like new — worn once","Excellent","Good","Fair"];
+
+const VIBES = ["True Vintage 40s–60s","70s Boho","80s Retro","90s Grunge","Y2K","Resort / Tropical","Coastal / Beachy","Cottagecore / Whimsical","Minimalist","Festival","Streetwear","Luxe / Designer","Workwear / Utility","Romantic / Feminine","Mid-Century (home)","Kitsch / Retro (home)","Japandi / Minimal (home)","Country / Farmhouse (home)","Other"];
+
+const MEASURE_PROFILES = {
+  clothing: [["bust","Bust / Chest","cm"],["waist","Waist","cm"],["hip","Hip","cm"],["length","Length","cm"],["shoulder","Shoulder","cm"],["sleeve","Sleeve","cm"]],
+  shoes:    [["shoesize","Marked size",""],["insole","Insole","cm"],["heel","Heel height","cm"]],
+  bags:     [["width","Width","cm"],["height","Height","cm"],["depth","Depth","cm"],["strap","Strap drop","cm"]],
+  home:     [["width","Width","cm"],["height","Height","cm"],["depth","Depth","cm"],["weight","Weight","kg"]],
+  simple:   [["dims","Dimensions",""]]
+};
+function measureProfile(group){
+  if (["Womenswear","Menswear","Kids & Baby"].includes(group)) return "clothing";
+  if (group==="Shoes") return "shoes";
+  if (group==="Bags") return "bags";
+  if (group==="Homewares") return "home";
+  return "simple";
+}
+
+/* ═══════════════ PROMPTS ═══════════════ */
+
+const SCAN_PROMPT = `You are an expert second-hand market analyst with deep knowledge of clothing brands, fashion eras, homewares, and collectibles. Analyse this item photo carefully.
+
+Return ONLY a valid JSON object — no preamble, no markdown fences. Structure:
+{
+  "brand": "brand/maker name if readable from any label, tag, stamp or branding — empty string if not visible",
+  "group": "one exact match from: ${Object.keys(CATEGORY_GROUPS).join(", ")}",
+  "category": "one exact match from the chosen group's list: ${Object.entries(CATEGORY_GROUPS).map(([g,c])=>g+" ["+c.join("; ")+"]").join(" | ")}",
+  "colours": "all colours and their placement, plain language",
+  "material": "estimate from visual texture — e.g. 100% Cotton, ceramic with gloss glaze, genuine leather",
+  "condition": "one exact match from: ${CONDITIONS.join(", ")} — based on visible wear",
+  "vibe": "one exact match from: ${VIBES.join(", ")}",
+  "features": "all visible design features: silhouette/shape, print or pattern subject, trims, closures, maker's marks, any text or graphics",
+  "flaws": "any visible flaws: marks, pilling, fading, chips, scratches — empty string if none visible",
+  "size": "if a size label is clearly legible — empty string if not",
+  "confidence_note": "one honest sentence: what was clearly visible vs estimated"
+}`;
+
+function generatePrompt(st, vintage){
+  const M = MARKETS[st.market] || MARKETS.AU;
+  const CUR = M.cur;
+  const platforms = ["Depop", M.ebay, "Facebook Marketplace"]
+    .concat(M.extra==="vinted"?["Vinted"]:[]).concat(M.extra==="poshmark"?["Poshmark"]:[]).concat(vintage?["Etsy vintage"]:[]);
+  return `You are an expert second-hand reseller for the ${M.label.toUpperCase()} market (${platforms.join(", ")}). You write listings that real buyers find via search and that sell fast. You write like a real person, never like AI.
+
+MARKET RULES: Write in ${M.lang}. Sizes: ${M.sizes}. ALL prices in ${CUR}.
+
+STEP 1 — MARKET RESEARCH (web search):
+Search for SOLD prices for this exact kind of item in the ${M.label} market. Run searches like:
+- "[brand] [item type] sold ${M.ebay.split(" (")[0]}"
+- "[brand] [item type] ${M.depop} sold"
+- "trending Depop hashtags [category] 2026"
+PRICING EVIDENCE RULES — CRITICAL:
+- Only SOLD/completed prices count as evidence. Asking prices are NOT evidence — most listed items never sell at ask.
+- Recommend a list price around the MIDDLE of the sold range. NEVER above the top verified sold comp.
+- If you find no solid sold comps, default LOW: ordinary second-hand items typically sell for the equivalent of $10–40 ${CUR} unless designer or rare. Price to SELL, not to dream.
+
+STEP 2 — WRITE THE LISTINGS. Writing rules (non-negotiable):
+- TITLES: begin with a capital letter; write BRAND NAMES IN ALL CAPS (e.g. "ZIMMERMANN Silk Midi Dress"); front-load the exact words buyers type into search (brand, item type, size, era, style); readable, not keyword-stuffed.
+- DESCRIPTIONS: short and concise. Every sentence starts with a capital letter and ends with a full stop. Plain, natural, human — like a knowledgeable seller texting a friend. Short sentences. Concrete details only.
+- BANNED WORDS/PHRASES: stunning, gorgeous, elevate, effortless, timeless, must-have, wardrobe staple, turn heads, exude, chic addition, perfect for any occasion, look no further. No exclamation marks in eBay/Etsy. Max ONE emoji total in the Depop description, zero elsewhere.
+- HASHTAGS (Depop): exactly 5, no # symbol, each a real term buyers actively search or browse on Depop right now — grounded in your research, not invented.
+- Be honest about condition and flaws — trust sells.
+
+Return ONLY a valid JSON object — no markdown fences, nothing before or after:
+{
+  "market_research": {
+    "summary": "2–3 sentences: what you actually found — sold price ranges, demand signals, ${M.label} market notes",
+    "sold_range": "e.g. ${M.sym}18–35 sold, or 'no solid sold comps found'",
+    "searched": ["the 2–4 actual searches you ran"]
+  },
+  "keywords": ["8–12 exact search terms buyers type for this item — these must appear across your titles/descriptions"],
+  "depop": {
+    "title": "max 75 chars",
+    "description": "60–110 words. What it is → 2–3 short lines on why it's good → condition (incl. flaws honestly) → measurements block → close with: ${st.depopSignoff}",
+    "hashtags": ["exactly 5 strings, no #"]
+  },
+  "ebay": {
+    "title": "max 80 chars — Brand + item type + key detail + size + colour, keyword-dense but readable",
+    "item_specifics": { "Brand":"", "Size":"", "Colour":"", "Material":"", "Style":"", "Pattern":"", "Occasion":"", "Vintage":"Yes or No", "Condition":"" },
+    "description": "Structured plain-text listing with clear labelled sections on new lines:\\nBrand:\\nStyle:\\nSize:\\nColour:\\nMaterial:\\nCondition: (state flaws plainly)\\nFeatures:\\nMeasurements:\\nPostage: Ships from ${st.shipsFrom}, tracked."
+  },
+  "facebook": {
+    "title": "max 90 chars, plain and searchable",
+    "description": "40–80 words, casual local-marketplace tone, sentence case, price expectation set, mention pickup/postage from ${st.fbLocation}",
+    "price": 0
+  },
+  ${M.extra==="vinted" ? `"vinted": {
+    "title": "max 70 chars — brand + item + size, plain",
+    "description": "40–90 words, plain sentence case, honest condition, measurements. Buyers pay postage on Vinted and there are no seller fees — factor that into tone and price.",
+    "price": 0
+  },` : ""}${M.extra==="poshmark" ? `"poshmark": {
+    "title": "max 50 chars — Brand + item + size",
+    "description": "50–110 words, friendly but plain, condition honest, measurements included. Note bundle discount if relevant.",
+    "price": 0
+  },` : ""}
+  ${vintage ? `"etsy": {
+    "title": "max 140 chars — Etsy buyers search long descriptive phrases: era + item + style + size",
+    "description": "80–140 words, warm but plain, lead with era and story, condition honest, measurements included",
+    "tags": ["13 tags max, each max 20 chars, multi-word phrases buyers search on Etsy"]
+  },` : `"etsy": null,`}
+  "pricing": {
+    "brand_demand": "high, mid or low — one word",
+    "sold_evidence": "one line: the strongest sold comps you found (or 'none found — priced conservatively')",
+    "depop_list": 0, "depop_offer_floor": 0, "depop_quick_sale": 0,
+    "ebay_buy_now": 0, "ebay_offer_floor": 0, "ebay_quick_sale": 0,
+    "facebook": 0,${M.extra==="vinted"?` "vinted": 0,`:""}${M.extra==="poshmark"?` "poshmark": 0,`:""}
+    "strategy_note": "2–3 sentences grounded in the sold data. Remember platform fees in the logic${M.extra==="poshmark"?" (Poshmark takes 20% over $15)":""}."
+  },
+  "image_prompts": [
+    { "label": "2–3 word evocative label", "prompt": "Photorealistic editorial photograph of [this exact item described in detail]. [Specific pose/placement]. Setting: [a location that is the natural visual world of THIS item]. Lighting: [specific, favour natural light]. Styling: [supporting props/styling a real seller shoot would use]. Mood: [2–3 words]. Shot on 35mm film, shallow depth of field, high resolution." },
+    { "label": "different 2–3 word label", "prompt": "[Completely different setting, composition, time of day — a distinct second photoshoot for the same item]" },
+    { "label": "third distinct label", "prompt": "[A third distinctly different creative direction — different interior/exterior, season or aesthetic context that still suits this item]" }
+  ]
+}
+CRITICAL: the 3 image_prompts must be three genuinely different photoshoots. If the item is clothing, show it worn on a model; if homewares/accessories, style it in a lifestyle scene. All prices are numbers in ${CUR}.`;
+}
+
+/* ═══════════════ STATE ═══════════════ */
+
+const LSK_SETTINGS="rack.settings.v2", LSK_ITEMS="rack.items.v2";
+
+const DEFAULT_SETTINGS = {
+  mode:"clipboard", apiKey:"", model:"claude-sonnet-5", market:"AU",
+  shipsFrom:"Queensland, Australia", fbLocation:"Queensland",
+  depopSignoff:"Open to offers. Ships fast from QLD 🤍"
+};
+
+function loadLS(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+function saveLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ alert("Couldn't save — storage may be full. Export your rack from Settings, then delete old items."); } }
+
+const S = {
+  settings: Object.assign({}, DEFAULT_SETTINGS, loadLS(LSK_SETTINGS,{})),
+  items: loadLS(LSK_ITEMS,[]),
+  view:"rack", currentId:null,
+  tab:"depop", shootIdx:0, ratio:"9:16",
+  busy:false, error:"", scanState:"idle", scanNote:"",
+  photoMem:{}   // itemId -> {b64, mime}  (full-res, session only)
+};
+
+function saveSettings(){ saveLS(LSK_SETTINGS,S.settings); }
+function saveItems(){ saveLS(LSK_ITEMS,S.items); }
+function curItem(){ return S.items.find(i=>i.id===S.currentId) || null; }
+
+function newItem(){
+  return {
+    id: "it"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    created: Date.now(), status:"draft",
+    soldPrice:"", soldPlatform:"",
+    thumb:"", vintage:false,
+    form:{ brand:"", group:"", category:"", size:"", material:"", colours:"", condition:"", vibe:"", features:"", flaws:"", notes:"", measures:{} },
+    result:null
+  };
+}
+
+/* ═══════════════ HELPERS ═══════════════ */
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+
+function upperFirst(s){ s=String(s||"").trim(); return s? s[0].toUpperCase()+s.slice(1) : s; }
+function sentenceCase(s){
+  return String(s||"").replace(/(^|[.!?]\s+|\n\s*)([a-z])/g, (m,pre,ch)=>pre+ch.toUpperCase());
+}
+function brandCaps(text, brand){
+  if(!brand || brand.length<2) return text;
+  return String(text||"").replace(new RegExp(escRe(brand),"ig"), brand.toUpperCase());
+}
+function fixTitle(t, brand){ return brandCaps(upperFirst(t), brand); }
+
+// enforce Kath's style rules in code, not just in the prompt
+function postProcess(r, brand){
+  try{
+    ["depop","ebay","facebook","vinted","poshmark","etsy"].forEach(k=>{
+      if(!r[k]) return;
+      if(r[k].title) r[k].title = fixTitle(r[k].title, brand);
+      if(r[k].description) r[k].description = sentenceCase(r[k].description);
+    });
+    if(r.depop && Array.isArray(r.depop.hashtags))
+      r.depop.hashtags = r.depop.hashtags.map(h=>String(h).replace(/^#/,"").trim()).filter(Boolean).slice(0,5);
+    if(r.etsy && Array.isArray(r.etsy.tags))
+      r.etsy.tags = r.etsy.tags.map(t=>String(t).trim().slice(0,20)).filter(Boolean).slice(0,13);
+  }catch(e){}
+  return r;
+}
+
+function extractJSON(text){
+  const clean = String(text).replace(/```json|```/g,"").trim();
+  const start = clean.indexOf("{");
+  if(start<0) return null;
+  let depth=0, inStr=false, escp=false;
+  for(let i=start;i<clean.length;i++){
+    const c=clean[i];
+    if(inStr){ if(escp) escp=false; else if(c==="\\") escp=true; else if(c==='"') inStr=false; continue; }
+    if(c==='"') inStr=true;
+    else if(c==="{") depth++;
+    else if(c==="}"){ depth--; if(depth===0){ try{ return JSON.parse(clean.slice(start,i+1)); }catch(e){ return null; } } }
+  }
+  return null;
+}
+function extractFromBlocks(texts){
+  for(let i=texts.length-1;i>=0;i--){ const r=extractJSON(texts[i]); if(r) return r; }
+  return null;
+}
+
+function downscale(file, maxPx, quality){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1, maxPx/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      resolve(cv.toDataURL("image/jpeg",quality));
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror=reject;
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(_){} document.body.removeChild(ta);
+  }
+  if(btn){ const old=btn.textContent; btn.textContent="✓ Copied"; btn.classList.add("ok"); setTimeout(()=>{ btn.textContent=old; btn.classList.remove("ok"); },2000); }
+}
+
+function money(v){ const M=market(); const n=Number(v); return isNaN(n)?"—":M.sym+n+" "+M.cur; }
+
+/* ═══════════════ API ═══════════════ */
+
+async function anthropicCall(body){
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "content-type":"application/json",
+      "x-api-key": S.settings.apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok){
+    const msg = (data && data.error && data.error.message) || ("API error "+res.status);
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function garmentBrief(it){
+  const f=it.form, M=market();
+  const prof = MEASURE_PROFILES[measureProfile(f.group)];
+  const meas = prof.map(([k,lbl,unit])=>{ const v=(f.measures||{})[k]; return v? lbl+": "+v+(unit?" "+unit:"") : null; }).filter(Boolean).join(" | ") || "Not provided";
+  return `Generate listings for this item:
+
+MARKET: ${M.label} — all prices in ${M.cur}
+BRAND: ${f.brand||"Unknown / No label"}
+CATEGORY: ${f.group||"?"} — ${f.category||"Not specified"}
+SIZE: ${f.size||"Not specified"}
+MATERIAL / FABRIC: ${f.material||"Not specified"}
+COLOURS: ${f.colours||"Not specified"}
+CONDITION: ${f.condition||"Not specified"}
+FLAWS: ${f.flaws||"None noted"}
+STYLE / ERA / VIBE: ${f.vibe||"Not specified"}
+TRUE VINTAGE (20+ years): ${it.vintage?"YES":"No"}
+KEY FEATURES: ${f.features||"Not specified"}
+MEASUREMENTS: ${meas}
+SELLER NOTES: ${f.notes||"None"}
+Ships from: ${S.settings.shipsFrom}`;
+}
+
+function megaPrompt(it){
+  return generatePrompt(S.settings, it.vintage)
+    + "\n\nIf you cannot browse the web, skip live research: use your market knowledge, note that in market_research.summary, and price CONSERVATIVELY (low end).\n\n"
+    + garmentBrief(it);
+}
+
+function applyScanFields(it, id){
+  const f=it.form;
+  if(id.brand) f.brand=id.brand;
+  if(id.group && CATEGORY_GROUPS[id.group]) f.group=id.group;
+  if(id.category && f.group && CATEGORY_GROUPS[f.group].includes(id.category)) f.category=id.category;
+  if(id.colours) f.colours=id.colours;
+  if(id.material) f.material=id.material;
+  if(id.condition && CONDITIONS.includes(id.condition)) f.condition=id.condition;
+  if(id.vibe && VIBES.includes(id.vibe)) f.vibe=id.vibe;
+  if(id.features) f.features=id.features;
+  if(id.flaws) f.flaws=id.flaws;
+  if(id.size) f.size=id.size;
+  if(/true vintage/i.test(id.vibe||"")) it.vintage=true;
+  S.scanNote=id.confidence_note||"";
+}
+
+async function runScan(){
+  const it=curItem(); if(!it) return;
+  const photo=S.photoMem[it.id];
+  if(!photo){ S.error="Add a photo first."; render(); return; }
+  if(!S.settings.apiKey){ S.error="Scan needs API mode — add your Anthropic API key in Settings, or use the free clipboard scan below."; render(); return; }
+  S.scanState="scanning"; S.error=""; render();
+  try{
+    const data = await anthropicCall({
+      model:S.settings.model, max_tokens:1100, system:SCAN_PROMPT,
+      messages:[{role:"user",content:[
+        {type:"image",source:{type:"base64",media_type:photo.mime,data:photo.b64}},
+        {type:"text",text:"Analyse this item and return the JSON."}
+      ]}]
+    });
+    const texts=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text);
+    const id=extractFromBlocks(texts);
+    if(!id) throw new Error("no json");
+    applyScanFields(it, id);
+    S.scanState="done";
+    saveItems();
+  }catch(e){
+    S.scanState="idle";
+    S.error = /api key|authentication|credit/i.test(e.message||"") ? ("API: "+e.message) : "Scan couldn't read the item — no worries, fill the form manually.";
+  }
+  render();
+}
+
+window.copyScanPrompt=function(btn){
+  copyText(SCAN_PROMPT + "\n\n(Attach a clear photo of the item to this message before sending.)", btn);
+};
+
+window.importScan=function(){
+  const it=curItem(); if(!it) return;
+  const ta=document.getElementById("scanImportTa"); if(!ta) return;
+  const id=extractJSON(ta.value);
+  if(!id){ S.error="Couldn't find valid JSON in what you pasted — copy the AI's whole reply, JSON and all."; render(); return; }
+  applyScanFields(it, id);
+  S.scanState="done"; S.error="";
+  saveItems(); render();
+};
+
+async function runGenerate(){
+  const it=curItem(); if(!it) return;
+  const f=it.form;
+  if(!f.category && !f.colours && !f.features){ S.error="Add some item details first — or scan the photo."; render(); return; }
+  if(S.settings.mode!=="api"){ S.error="You're in Clipboard mode — use “Copy prompt” below, run it in any AI, then paste the result back in. Or switch to API mode in Settings."; render(); return; }
+  if(!S.settings.apiKey){ S.error="Add your Anthropic API key in Settings (or use Clipboard mode — it's free)."; render(); return; }
+  S.busy=true; S.error=""; render();
+  try{
+    const photo=S.photoMem[it.id];
+    const content=[
+      ...(photo?[{type:"image",source:{type:"base64",media_type:photo.mime,data:photo.b64}}]:[]),
+      {type:"text",text:garmentBrief(it)}
+    ];
+    const data = await anthropicCall({
+      model:S.settings.model, max_tokens:5000,
+      system:generatePrompt(S.settings, it.vintage),
+      tools:[{type:"web_search_20250305",name:"web_search"}],
+      messages:[{role:"user",content}]
+    });
+    const texts=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text);
+    const parsed=extractFromBlocks(texts);
+    if(!parsed) throw new Error("The model didn't return valid JSON — try again.");
+    it.result=postProcess(parsed, f.brand);
+    it.status = it.status==="draft" ? "ready" : it.status;
+    S.tab="depop"; S.shootIdx=0;
+    saveItems();
+  }catch(e){ S.error="Generation failed: "+(e.message||"unknown error"); }
+  S.busy=false; render();
+}
+
+function importBundle(){
+  const ta=document.getElementById("importTa"); if(!ta) return;
+  const it=curItem(); if(!it) return;
+  const parsed=extractJSON(ta.value);
+  if(!parsed){ S.error="Couldn't find valid JSON in what you pasted — paste the whole reply from the AI."; render(); return; }
+  it.result=postProcess(parsed, it.form.brand);
+  it.status = it.status==="draft" ? "ready" : it.status;
+  S.tab="depop"; S.shootIdx=0; S.error="";
+  saveItems(); render();
+}
+
+/* ═══════════════ RENDER ═══════════════ */
+
+const app=document.getElementById("app");
+
+function render(){
+  document.querySelectorAll("#nav button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.v===S.view);
+  });
+  if(S.view==="rack") renderRack();
+  else if(S.view==="item") renderItem();
+  else renderSettings();
+  window.scrollTo({top:0});
+}
+
+/* ── RACK (library) ── */
+function renderRack(){
+  const items=[...S.items].sort((a,b)=>b.created-a.created);
+  const listed=items.filter(i=>i.status==="listed").length;
+  const sold=items.filter(i=>i.status==="sold");
+  const soldTotal=sold.reduce((s,i)=>s+(Number(i.soldPrice)||0),0);
+  const M=market();
+  app.innerHTML=`
+    <div class="stats">
+      <div class="stat"><b>${items.length}</b><span>on the rack</span></div>
+      <div class="stat"><b>${listed}</b><span>listed</span></div>
+      <div class="stat"><b>${sold.length}</b><span>sold</span></div>
+      <div class="stat hi"><b>${M.sym}${soldTotal}</b><span>earned</span></div>
+    </div>
+    <button class="btn primary" onclick="addItem()">✦ &nbsp;New listing</button>
+    <div class="sec">${items.length? "Your rack" : ""}</div>
+    ${items.map(it=>{
+      const f=it.form;
+      const t=[f.brand, f.category||f.group].filter(Boolean).join(" · ") || "Untitled item";
+      const when=new Date(it.created).toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+      const soldTxt = it.status==="sold" && it.soldPrice ? ` · ${M.sym}${esc(it.soldPrice)}${it.soldPlatform?" on "+esc(it.soldPlatform):""}` : "";
+      return `<div class="item" onclick="openItem('${it.id}')">
+        ${it.thumb?`<img class="thumb" src="${it.thumb}" alt="">`:`<div class="thumb">👗</div>`}
+        <div style="flex:1;min-width:0">
+          <div class="item-t">${esc(t)}</div>
+          <div class="item-s">${when}${soldTxt}${it.result?" · listings ready":""}</div>
+        </div>
+        <span class="chip ${it.status}">${it.status}</span>
+      </div>`;
+    }).join("")}
+    ${!items.length?`<div class="card flat hint" style="text-align:center;padding:26px">The rack is empty. Photograph your first item in natural light and hit <b>New listing</b>.<br><br>Batch tip: shoot up to 10 items first, then list them one after another.</div>`:""}
+  `;
+}
+
+window.addItem=function(){
+  const it=newItem();
+  S.items.push(it); saveItems();
+  S.currentId=it.id; S.view="item"; S.error=""; S.scanState="idle"; S.scanNote="";
+  render();
+};
+window.openItem=function(id){
+  S.currentId=id; S.view="item"; S.error=""; S.scanNote="";
+  S.scanState="idle";
+  S.tab="depop"; S.shootIdx=0;
+  render();
+};
+
+/* ── ITEM (editor + results) ── */
+function renderItem(){
+  const it=curItem();
+  if(!it){ app.innerHTML=`<div class="card flat hint">No listing open — go to <b>The Rack</b> and pick one, or start a new listing.</div><button class="btn dark" onclick="S.view='rack';render()">← The Rack</button>`; return; }
+  const f=it.form;
+  const photo=S.photoMem[it.id];
+
+  app.innerHTML=`
+    <button class="backlink" onclick="backToRack()">← The Rack</button>
+
+    <div class="sec">Item photo</div>
+    <div class="card">
+      ${photo||it.thumb ? `
+        <img class="photo-prev" src="${photo? "data:"+photo.mime+";base64,"+photo.b64 : it.thumb}" alt="Item">
+        ${S.settings.mode==="api" ? `
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn dark" style="flex:2;padding:12px;font-size:13px" onclick="runScan()" ${S.scanState==="scanning"?"disabled":""}>
+            ${S.scanState==="scanning"?"🔍 Scanning…":S.scanState==="done"?"✓ Scanned — scan again?":"🔍 Scan & auto-fill"}
+          </button>
+          <button class="btn ghost" style="flex:1;padding:12px;font-size:13px" onclick="pickPhoto(false)">Change</button>
+        </div>
+        ` : `
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn dark" style="flex:2;padding:12px;font-size:13px" onclick="copyScanPrompt(this)">⧉ Copy scan prompt</button>
+          <button class="btn ghost" style="flex:1;padding:12px;font-size:13px" onclick="pickPhoto(false)">Change</button>
+        </div>
+        <div class="hint" style="margin-top:9px">Free scan: paste this into your Claude app (or any AI with vision) — attach this same photo to that message — then paste the reply below.</div>
+        <textarea id="scanImportTa" rows="3" placeholder="Paste the AI's reply here…" style="margin-top:9px"></textarea>
+        <button class="btn primary" style="margin-top:9px;padding:12px;font-size:13px" onclick="importScan()">${S.scanState==="done"?"✓ Auto-filled — import again?":"↓ Auto-fill from reply"}</button>
+        `}
+        ${!photo && it.thumb ? `<div class="hint" style="margin-top:8px">Preview only — re-add the photo to scan or include it in generation.</div>`:""}
+        ${S.scanNote?`<div class="note" style="margin-top:10px;margin-bottom:0">🔍 ${esc(S.scanNote)}</div>`:""}
+      ` : `
+        <div style="display:flex;gap:10px">
+          <button class="upload" style="flex:1" onclick="pickPhoto(true)"><div class="big">📷</div><b>Camera</b><div class="hint">Shoot in natural light</div></button>
+          <button class="upload" style="flex:1" onclick="pickPhoto(false)"><div class="big">🖼️</div><b>Camera roll</b><div class="hint">Pick an existing photo</div></button>
+        </div>
+      `}
+      <input type="file" accept="image/*" capture="environment" id="fileCam" style="display:none">
+      <input type="file" accept="image/*" id="fileRoll" style="display:none">
+    </div>
+
+    <div class="sec">Item details ${S.scanState==="done"?'<span style="color:var(--sage)">— auto-filled ✓</span>':""}</div>
+    <div class="card">
+      <div class="row"><label class="lbl">Brand / Maker</label><input data-f="brand" value="${esc(f.brand)}" placeholder="LEVI'S, ZIMMERMANN, No label…"></div>
+      <div class="grid2">
+        <div class="row"><label class="lbl">Department</label>
+          <select id="groupSel" data-f="group">${["",...Object.keys(CATEGORY_GROUPS)].map(g=>`<option value="${g}" ${f.group===g?"selected":""}>${g||"Select…"}</option>`).join("")}</select></div>
+        <div class="row"><label class="lbl">Category</label>
+          <select id="catSel" data-f="category">${["",...(CATEGORY_GROUPS[f.group]||[])].map(c=>`<option value="${c}" ${f.category===c?"selected":""}>${c||"Select…"}</option>`).join("")}</select></div>
+      </div>
+      <div class="grid2">
+        <div class="row"><label class="lbl">Size</label><input data-f="size" value="${esc(f.size)}" placeholder="AU 10 / M / EU 38…"></div>
+        <div class="row"><label class="lbl">Material / Fabric</label><input data-f="material" value="${esc(f.material)}" placeholder="100% cotton, ceramic, leather…"></div>
+      </div>
+      <div class="row"><label class="lbl">Colour(s)</label><input data-f="colours" value="${esc(f.colours)}" placeholder="Blush pink with brown border hem…"></div>
+    </div>
+
+    <div class="sec">Style & condition</div>
+    <div class="card">
+      <div class="grid2">
+        <div class="row"><label class="lbl">Condition</label>
+          <select data-f="condition">${["",...CONDITIONS].map(c=>`<option value="${c}" ${f.condition===c?"selected":""}>${c||"Select…"}</option>`).join("")}</select></div>
+        <div class="row"><label class="lbl">Style / Era / Vibe</label>
+          <select data-f="vibe">${["",...VIBES].map(v=>`<option value="${v}" ${f.vibe===v?"selected":""}>${v||"Select…"}</option>`).join("")}</select></div>
+      </div>
+      <div class="row">
+        <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13.5px">
+          <input type="checkbox" id="vintageCk" style="width:auto" ${it.vintage?"checked":""}> True vintage — 20+ years old <span class="hint">(unlocks Etsy listing)</span>
+        </label>
+      </div>
+      <div class="row"><label class="lbl">Key features</label><textarea data-f="features" rows="3" placeholder="Silhouette, print subject, trims, closures, maker's marks…">${esc(f.features)}</textarea></div>
+      <div class="row" style="margin-bottom:0"><label class="lbl">Flaws — be honest, trust sells</label><input data-f="flaws" value="${esc(f.flaws)}" placeholder="Small mark on hem, light pilling… or leave blank"></div>
+    </div>
+
+    <div class="sec">Measurements</div>
+    <div class="card" id="measCard">${measureFields(it)}</div>
+
+    <div class="sec">Seller notes (optional)</div>
+    <div class="card">
+      <textarea data-f="notes" rows="2" placeholder="Comes with tags / rare print / worn once to a wedding…">${esc(f.notes)}</textarea>
+    </div>
+
+    ${S.error?`<div class="err">${esc(S.error)}</div>`:""}
+
+    ${S.settings.mode==="api" ? `
+      <button class="btn primary" onclick="runGenerate()" ${S.busy?"disabled":""}>${S.busy?"✦ Researching sold prices & writing…":"✦ Generate listings"}</button>
+      ${S.busy?`<div class="busy">Searching live sold listings → keywords → titles → pricing<br><span class="b1">Takes about 20–40 seconds ✦</span></div>`:""}
+    ` : `
+      <div class="note"><b>Clipboard mode (free).</b> 1 — Copy the prompt. 2 — Paste it into any AI (Claude, ChatGPT, Gemini — one with web access prices best). 3 — Paste its reply below and import.</div>
+      <button class="btn dark" onclick="copyMega(this)">⧉ &nbsp;Copy prompt for any AI</button>
+      <div style="height:10px"></div>
+      <textarea id="importTa" rows="4" placeholder="Paste the AI's full reply here…"></textarea>
+      <div style="height:10px"></div>
+      <button class="btn primary" onclick="importBundle()">↓ &nbsp;Import listings</button>
+    `}
+
+    <div id="results">${it.result? renderResults(it):""}</div>
+
+    <div class="sec">Status</div>
+    <div class="card">
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        ${["draft","ready","listed","sold"].map(s=>`<button class="chip ${it.status===s?s:"draft"}" style="cursor:pointer" onclick="setStatus('${s}')">${s}</button>`).join("")}
+      </div>
+      ${it.status==="sold"?`
+        <div class="grid2" style="margin-top:13px">
+          <div><label class="lbl">Sold price ${market().cur}</label><input id="soldPrice" type="number" value="${esc(it.soldPrice)}" placeholder="0"></div>
+          <div><label class="lbl">Platform</label>
+            <select id="soldPlatform">${["","Depop","eBay","Facebook","Vinted","Poshmark","Etsy","Other"].map(p=>`<option ${it.soldPlatform===p?"selected":""}>${p}</option>`).join("")}</select></div>
+        </div>`:""}
+      <div style="margin-top:14px"><button class="btn ghost sm" onclick="deleteItem()" style="border-color:var(--flame);color:var(--flame)">Delete item</button></div>
+    </div>
+  `;
+
+  wireItemEvents(it);
+}
+
+function measureFields(it){
+  const prof = MEASURE_PROFILES[measureProfile(it.form.group)];
+  const m = it.form.measures||{};
+  const label = measureProfile(it.form.group)==="clothing" ? "cm, laid flat" : "";
+  return (label?`<div class="hint" style="margin-bottom:10px">${label}</div>`:"") +
+    `<div class="grid2">` +
+    prof.map(([k,lbl,unit])=>`<div><label class="lbl">${lbl}${unit?` <span style="color:var(--copper);font-weight:400">${unit}</span>`:""}</label>
+      <input data-m="${k}" value="${esc(m[k]||"")}" placeholder="${unit==="cm"||unit==="kg"?"0":"…"}"></div>`).join("") +
+    `</div>`;
+}
+
+function wireItemEvents(it){
+  // text/select fields — update state without re-render (v1's focus-loss bug, solved structurally)
+  app.querySelectorAll("[data-f]").forEach(el=>{
+    el.addEventListener("input", ()=>{ it.form[el.dataset.f]=el.value; saveItemsSoon(); });
+    el.addEventListener("change", ()=>{ it.form[el.dataset.f]=el.value; saveItemsSoon(); });
+  });
+  app.querySelectorAll("[data-m]").forEach(el=>{
+    el.addEventListener("input", ()=>{ it.form.measures=it.form.measures||{}; it.form.measures[el.dataset.m]=el.value; saveItemsSoon(); });
+  });
+  const g=document.getElementById("groupSel");
+  if(g) g.addEventListener("change", ()=>{
+    it.form.group=g.value; it.form.category="";
+    const cat=document.getElementById("catSel");
+    cat.innerHTML=["",...(CATEGORY_GROUPS[g.value]||[])].map(c=>`<option value="${c}">${c||"Select…"}</option>`).join("");
+    document.getElementById("measCard").innerHTML=measureFields(it);
+    app.querySelectorAll("#measCard [data-m]").forEach(el=>{
+      el.addEventListener("input", ()=>{ it.form.measures=it.form.measures||{}; it.form.measures[el.dataset.m]=el.value; saveItemsSoon(); });
+    });
+    saveItemsSoon();
+  });
+  const v=document.getElementById("vintageCk");
+  if(v) v.addEventListener("change", ()=>{ it.vintage=v.checked; saveItemsSoon(); });
+  const sp=document.getElementById("soldPrice");
+  if(sp) sp.addEventListener("input", ()=>{ it.soldPrice=sp.value; saveItemsSoon(); });
+  const spl=document.getElementById("soldPlatform");
+  if(spl) spl.addEventListener("change", ()=>{ it.soldPlatform=spl.value; saveItemsSoon(); });
+
+  const cam=document.getElementById("fileCam"), roll=document.getElementById("fileRoll");
+  [cam,roll].forEach(inp=>{ if(inp) inp.addEventListener("change", async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{
+      const full=await downscale(file,1200,.85);
+      const thumb=await downscale(file,240,.7);
+      S.photoMem[it.id]={ b64: full.split(",")[1], mime:"image/jpeg" };
+      it.thumb=thumb; S.scanState="idle"; S.scanNote=""; S.error="";
+      saveItems(); render();
+    }catch(err){ S.error="Couldn't read that image — try another photo."; render(); }
+  }); });
+}
+
+let saveTimer=null;
+function saveItemsSoon(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveItems,600); }
+
+window.pickPhoto=function(useCam){ document.getElementById(useCam?"fileCam":"fileRoll").click(); };
+window.backToRack=function(){ S.view="rack"; S.error=""; render(); };
+window.setStatus=function(s){ const it=curItem(); if(!it) return; it.status=s; saveItems(); render(); };
+window.deleteItem=function(){
+  const it=curItem(); if(!it) return;
+  if(!confirm("Delete this item and its listings?")) return;
+  S.items=S.items.filter(i=>i.id!==it.id); delete S.photoMem[it.id];
+  saveItems(); S.view="rack"; render();
+};
+window.copyMega=function(btn){ const it=curItem(); if(it) copyText(megaPrompt(it), btn); };
+window.runScan=runScan; window.runGenerate=runGenerate; window.importBundle=importBundle;
+
+/* ── RESULTS ── */
+function renderResults(it){
+  const r=it.result;
+  const tabs=[["depop","🟣 Depop"],["ebay","🔵 eBay"],["facebook","🔷 Facebook"]];
+  if(r.vinted) tabs.push(["vinted","🟢 Vinted"]);
+  if(r.poshmark) tabs.push(["poshmark","🩷 Poshmark"]);
+  if(r.etsy) tabs.push(["etsy","🟠 Etsy"]);
+  tabs.push(["pricing","💰 Price"],["shoot","📸 Shoot"]);
+  const T=S.tab;
+  let body="";
+
+  if(T==="depop" && r.depop) body=`
+    ${card("Title", r.depop.title, `<div class="title-txt">${esc(r.depop.title)}</div><div class="count ${r.depop.title.length>75?"over":""}">${r.depop.title.length} / 75 chars</div>`)}
+    ${card("Description", r.depop.description, `<div class="res-txt">${esc(r.depop.description)}</div>`)}
+    ${card("Hashtags — exactly 5, tap to copy one", (r.depop.hashtags||[]).map(h=>"#"+h).join(" "),
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${(r.depop.hashtags||[]).map(h=>`<span class="tag" onclick="copyText('#${esc(h)}',null)">#${esc(h)}</span>`).join("")}</div>`)}
+  `;
+
+  if(T==="ebay" && r.ebay){
+    const spec=r.ebay.item_specifics||{};
+    const specTxt=Object.entries(spec).filter(([k,v])=>v).map(([k,v])=>k+": "+v).join("\n");
+    body=`
+    ${card("Title", r.ebay.title, `<div class="title-txt">${esc(r.ebay.title)}</div><div class="count ${r.ebay.title.length>80?"over":""}">${r.ebay.title.length} / 80 chars</div>`)}
+    ${card("Item specifics — fill these in eBay's form, this is what eBay search ranks on", specTxt,
+      Object.entries(spec).filter(([k,v])=>v).map(([k,v])=>`<div class="spec"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join(""))}
+    ${card("Description", r.ebay.description, `<div class="res-txt">${esc(r.ebay.description)}</div>`)}
+  `;}
+
+  if(T==="facebook" && r.facebook){
+    const fbPrice = r.facebook.price!=null ? r.facebook.price : r.facebook.price_aud;
+    body=`
+    ${card("Title", r.facebook.title, `<div class="title-txt">${esc(r.facebook.title)}</div>`)}
+    ${card("Description", r.facebook.description, `<div class="res-txt">${esc(r.facebook.description)}</div>`)}
+    ${card("Price", String(fbPrice||""), `<div class="title-txt" style="font-family:var(--disp);font-weight:500;font-size:27px">${money(fbPrice)}</div><div class="hint" style="margin-top:4px">Marketplace buyers haggle — this already allows for it.</div>`)}
+  `;}
+
+  if(T==="vinted" && r.vinted) body=`
+    ${card("Title", r.vinted.title, `<div class="title-txt">${esc(r.vinted.title)}</div><div class="count ${(r.vinted.title||"").length>70?"over":""}">${(r.vinted.title||"").length} / 70 chars</div>`)}
+    ${card("Description", r.vinted.description, `<div class="res-txt">${esc(r.vinted.description)}</div>`)}
+    ${card("Price", String(r.vinted.price||""), `<div class="title-txt" style="font-family:var(--disp);font-weight:500;font-size:27px">${money(r.vinted.price)}</div><div class="hint" style="margin-top:4px">No seller fees on Vinted and the buyer pays postage — you keep all of this.</div>`)}
+  `;
+
+  if(T==="poshmark" && r.poshmark) body=`
+    ${card("Title", r.poshmark.title, `<div class="title-txt">${esc(r.poshmark.title)}</div><div class="count ${(r.poshmark.title||"").length>50?"over":""}">${(r.poshmark.title||"").length} / 50 chars</div>`)}
+    ${card("Description", r.poshmark.description, `<div class="res-txt">${esc(r.poshmark.description)}</div>`)}
+    ${card("Price", String(r.poshmark.price||""), `<div class="title-txt" style="font-family:var(--disp);font-weight:500;font-size:27px">${money(r.poshmark.price)}</div><div class="hint" style="margin-top:4px">Poshmark takes 20% over $15 — already factored in.</div>`)}
+  `;
+
+  if(T==="etsy" && r.etsy) body=`
+    ${card("Title", r.etsy.title, `<div class="title-txt">${esc(r.etsy.title)}</div><div class="count ${r.etsy.title.length>140?"over":""}">${r.etsy.title.length} / 140 chars</div>`)}
+    ${card("Description", r.etsy.description, `<div class="res-txt">${esc(r.etsy.description)}</div>`)}
+    ${card("Tags — up to 13, paste one per tag field", (r.etsy.tags||[]).join(", "),
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${(r.etsy.tags||[]).map(t=>`<span class="tag" onclick="copyText('${esc(t)}',null)">${esc(t)}</span>`).join("")}</div>`)}
+  `;
+
+  if(T==="pricing" && r.pricing){
+    const p=r.pricing, mr=r.market_research||{};
+    const soldRange = mr.sold_range || mr.sold_range_aud;
+    const pv=(key,legacy)=> p[key]!=null? p[key] : p[legacy];
+    body=`
+    <div class="dark-card">
+      <div class="dl">✦ Live market research</div>
+      <p>${esc(mr.summary||"")}</p>
+      ${soldRange?`<p style="margin-top:9px"><b style="color:var(--butter)">Sold range: ${esc(soldRange)}</b></p>`:""}
+      ${(mr.searched||[]).length?`<div style="border-top:1px solid #43301F;margin-top:11px;padding-top:9px">${mr.searched.map(q=>`<div style="font-size:11px;color:#8A6A50">· ${esc(q)}</div>`).join("")}</div>`:""}
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span class="lbl" style="margin:0">Brand demand</span>
+        <span class="chip ${p.brand_demand==="high"?"sold":p.brand_demand==="mid"?"ready":"listed"}">${esc(p.brand_demand||"?")}</span>
+      </div>
+      ${p.sold_evidence?`<div class="hint" style="margin-bottom:14px">📊 ${esc(p.sold_evidence)}</div>`:""}
+      <div class="lbl">🟣 Depop</div>
+      <div class="price-row hi"><span class="pl">List price</span><span class="pv">${money(pv("depop_list","depop_list_aud"))}</span></div>
+      <div class="price-row"><span class="pl">Accept offers from</span><span class="pv">${money(pv("depop_offer_floor","depop_offer_floor_aud"))}</span></div>
+      <div class="price-row"><span class="pl">Quick sale</span><span class="pv">${money(pv("depop_quick_sale","depop_quick_sale_aud"))}</span></div>
+      <div class="lbl" style="margin-top:16px">🔵 eBay</div>
+      <div class="price-row hi"><span class="pl">Buy It Now</span><span class="pv">${money(pv("ebay_buy_now","ebay_buy_now_aud"))}</span></div>
+      <div class="price-row"><span class="pl">Accept offers from</span><span class="pv">${money(pv("ebay_offer_floor","ebay_offer_floor_aud"))}</span></div>
+      <div class="price-row"><span class="pl">Quick sale</span><span class="pv">${money(pv("ebay_quick_sale","ebay_quick_sale_aud"))}</span></div>
+      ${p.vinted!=null?`<div class="lbl" style="margin-top:16px">🟢 Vinted</div>
+      <div class="price-row hi"><span class="pl">List price</span><span class="pv">${money(p.vinted)}</span></div>`:""}
+      ${p.poshmark!=null?`<div class="lbl" style="margin-top:16px">🩷 Poshmark</div>
+      <div class="price-row hi"><span class="pl">List price</span><span class="pv">${money(p.poshmark)}</span></div>`:""}
+      <div class="lbl" style="margin-top:16px">🔷 Facebook</div>
+      <div class="price-row hi"><span class="pl">List price</span><span class="pv">${money(pv("facebook","facebook_aud"))}</span></div>
+    </div>
+    ${p.strategy_note?`<div class="note" style="font-style:italic">${esc(p.strategy_note)}</div>`:""}
+  `;}
+
+  if(T==="shoot" && Array.isArray(r.image_prompts)){
+    const idx=Math.min(S.shootIdx, r.image_prompts.length-1);
+    const pr=r.image_prompts[idx]||{};
+    const suffix = S.ratio==="9:16"
+      ? " Vertical 9:16 portrait format, full-length composition."
+      : " Square 1:1 format, centred composition.";
+    const full=(pr.prompt||"")+suffix;
+    body=`
+    <div class="shoot-pick">${r.image_prompts.map((p,i)=>`<button class="${i===idx?"on":""}" onclick="setShoot(${i})">${esc(p.label||("Shot "+(i+1)))}</button>`).join("")}</div>
+    <div class="ratio-tog">
+      <button class="${S.ratio==="9:16"?"on":""}" onclick="setRatio('9:16')">▯ 9:16 story / Depop</button>
+      <button class="${S.ratio==="1:1"?"on":""}" onclick="setRatio('1:1')">▢ 1:1 square grid</button>
+    </div>
+    <div class="dark-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div class="dl">Image prompt · ${esc(pr.label||"")} · ${S.ratio}</div>
+        <button class="copybtn" onclick="copyText(${JSON.stringify(full).replace(/"/g,"&quot;")}, this)">Copy</button>
+      </div>
+      <p style="margin-top:8px">${esc(full)}</p>
+    </div>
+    <div class="card flat hint" style="text-align:center">Three different photoshoots, one item — generate all three and keep what sells.<br>Paste into <b>ImageFX (Imagen)</b> or any image AI. Set the same ratio there.</div>
+  `;}
+
+  return `
+    <div class="sec" style="margin-top:26px">Listings</div>
+    ${Array.isArray(r.keywords)&&r.keywords.length?`
+      <div class="card flat">
+        <div class="res-lbl"><span class="lbl" style="margin:0">Buyer search keywords used</span>
+        <button class="copybtn" onclick="copyText('${esc(r.keywords.join(", "))}',this)">Copy</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">${r.keywords.map(k=>`<span class="kw">${esc(k)}</span>`).join("")}</div>
+      </div>`:""}
+    <div class="tabs">${tabs.map(([id,lbl])=>`<button class="${T===id?"on":""}" onclick="setTab('${id}')">${lbl}</button>`).join("")}</div>
+    ${body}
+  `;
+}
+
+function card(label, copyStr, inner){
+  const key="c"+Math.random().toString(36).slice(2,8);
+  window.__copies=window.__copies||{}; window.__copies[key]=copyStr;
+  return `<div class="card">
+    <div class="res-lbl"><span class="lbl" style="margin:0">${esc(label)}</span>
+    <button class="copybtn" onclick="copyText(window.__copies['${key}'],this)">Copy</button></div>
+    ${inner}
+  </div>`;
+}
+
+window.setTab=function(t){ S.tab=t; refreshResults(); };
+window.setShoot=function(i){ S.shootIdx=i; refreshResults(); };
+window.setRatio=function(r){ S.ratio=r; refreshResults(); };
+window.copyText=copyText;
+function refreshResults(){
+  const it=curItem(); const el=document.getElementById("results");
+  if(it && it.result && el){ el.innerHTML=renderResults(it); el.scrollIntoView({block:"nearest"}); }
+}
+
+/* ── SETTINGS ── */
+function renderSettings(){
+  const st=S.settings;
+  app.innerHTML=`
+    <div class="sec">Your market</div>
+    <div class="card">
+      <div style="display:flex;gap:8px">
+        ${Object.entries(MARKETS).map(([k,m])=>`
+          <button class="btn ${st.market===k?"dark":"ghost"}" style="flex:1;padding:12px 4px;font-size:13px" onclick="setMarket('${k}')">
+            ${k}<br><span style="font-weight:400;font-size:10.5px">${m.sym} ${m.cur}</span></button>`).join("")}
+      </div>
+      <div class="hint" style="margin-top:10px">Sets currency, spelling, sizing and which platforms you get: AU/UK/US all get Depop · eBay · Facebook (+ Etsy for true vintage). UK adds <b>Vinted</b>, US adds <b>Poshmark</b>.</div>
+    </div>
+
+    <div class="sec">How it runs</div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn ${st.mode==="clipboard"?"dark":"ghost"}" style="flex:1;padding:12px;font-size:13px" onclick="setMode('clipboard')">Clipboard<br><span style="font-weight:400;font-size:11px">free · any AI</span></button>
+        <button class="btn ${st.mode==="api"?"dark":"ghost"}" style="flex:1;padding:12px;font-size:13px" onclick="setMode('api')">API<br><span style="font-weight:400;font-size:11px">automatic · BYO key</span></button>
+      </div>
+      ${st.mode==="api"?`
+        <div class="row"><label class="lbl">Anthropic API key</label><input id="sApiKey" type="password" value="${esc(st.apiKey)}" placeholder="sk-ant-…"></div>
+        <div class="row"><label class="lbl">Model</label>
+          <select id="sModel">
+            <option value="claude-sonnet-5" ${st.model==="claude-sonnet-5"?"selected":""}>Claude Sonnet 5 — best quality</option>
+            <option value="claude-haiku-4-5-20251001" ${st.model==="claude-haiku-4-5-20251001"?"selected":""}>Claude Haiku 4.5 — cheapest</option>
+          </select></div>
+        <div class="hint">Your key is stored only on this device. Each listing costs a few cents (scan + research + writing). Keys: console.anthropic.com</div>
+      `:`<div class="hint">Clipboard mode is 100% free: The Rack builds a complete expert prompt, you run it in any AI you already use, then paste the reply back in. An AI with web access gives the best pricing.</div>`}
+    </div>
+
+    <div class="sec">Your shop</div>
+    <div class="card">
+      <div class="row"><label class="lbl">Ships from</label><input id="sShips" value="${esc(st.shipsFrom)}"></div>
+      <div class="row"><label class="lbl">Facebook Marketplace location</label><input id="sFb" value="${esc(st.fbLocation)}"></div>
+      <div class="row" style="margin-bottom:0"><label class="lbl">Depop sign-off line</label><input id="sSignoff" value="${esc(st.depopSignoff)}"></div>
+    </div>
+
+    <div class="sec">Your data</div>
+    <div class="card">
+      <div class="hint" style="margin-bottom:12px">Everything lives on this device only. Export a backup now and then — especially before clearing your browser.</div>
+      <div style="display:flex;gap:9px">
+        <button class="btn ghost sm" onclick="exportRack()">↑ Export rack</button>
+        <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">↓ Import backup</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <button class="btn primary" onclick="saveSettingsUI(this)">Save settings</button>
+  `;
+  const imp=document.getElementById("importFile");
+  imp.addEventListener("change", e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const rd=new FileReader();
+    rd.onload=()=>{ try{
+      const data=JSON.parse(rd.result);
+      if(!Array.isArray(data.items)) throw 0;
+      const have=new Set(S.items.map(i=>i.id));
+      data.items.forEach(i=>{ if(!have.has(i.id)) S.items.push(i); });
+      saveItems(); alert("Imported "+data.items.length+" items (duplicates skipped)."); render();
+    }catch(_){ alert("That file doesn't look like a Rack backup."); } };
+    rd.readAsText(file);
+  });
+}
+
+window.setMode=function(m){ S.settings.mode=m; saveSettings(); render(); };
+window.setMarket=function(m){ S.settings.market=m; saveSettings(); render(); };
+window.saveSettingsUI=function(btn){
+  const g=id=>document.getElementById(id);
+  if(g("sApiKey")) S.settings.apiKey=g("sApiKey").value.trim();
+  if(g("sModel")) S.settings.model=g("sModel").value;
+  S.settings.shipsFrom=g("sShips").value.trim()||DEFAULT_SETTINGS.shipsFrom;
+  S.settings.fbLocation=g("sFb").value.trim()||DEFAULT_SETTINGS.fbLocation;
+  S.settings.depopSignoff=g("sSignoff").value.trim()||DEFAULT_SETTINGS.depopSignoff;
+  saveSettings();
+  btn.textContent="✓ Saved"; setTimeout(()=>btn.textContent="Save settings",1600);
+};
+window.exportRack=function(){
+  const blob=new Blob([JSON.stringify({app:"The Rack",exported:new Date().toISOString(),items:S.items},null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="the-rack-backup-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ── nav ── */
+document.querySelectorAll("#nav button").forEach(b=>{
+  b.addEventListener("click", ()=>{ S.view=b.dataset.v; S.error=""; render(); });
+});
+
+render();
+</script>
+</body>
+</html>
