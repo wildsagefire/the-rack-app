@@ -823,6 +823,8 @@ function wireItemEvents(it){
       S.photoMem[it.id]={ b64: full.split(",")[1], mime:"image/jpeg" };
       it.thumb=thumb; S.scanState="idle"; S.scanNote=""; S.error="";
       saveItems(); render();
+      // API mode: scan starts by itself the moment the photo lands
+      if(S.settings.mode==="api" && S.settings.apiKey) runScan();
     }catch(err){ S.error="Couldn't read that image — try another photo."; render(); }
   }); });
 }
